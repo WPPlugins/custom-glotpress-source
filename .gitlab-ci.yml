@@ -1,0 +1,11 @@
+include:
+  - project: 'wordpress/gitlab-ci'
+    ref: master
+    file: 'checkup.yml'
+  - project: 'wordpress/gitlab-ci'
+    ref: master
+    file: 'svn-publish.yml'
+
+stages:
+  - checkup
+  - publish
