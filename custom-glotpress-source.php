@@ -1,13 +1,12 @@
 <?php
 /*
  * Plugin Name: Custom GlotPress Source
- * Plugin URI: https://git.avecnous.eu/wordpress/custom-glotpress-source
+ * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.1
+ * Version: 1.2
  * Author: N.O.U.S. Open Useful and Simple
- * Author URI: https://avecnous.eu/
+ * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
- * Domain Path: wp/custom-glotpress-source
  */
 
 
@@ -172,10 +171,12 @@ class Custom_GlotPress_Source{
         $count_success=0;
         $count_fail=0;
         foreach($this->available_translations as $set){
-            $mo_file = $this->download($set->path, $set->locale, $set->slug, 'mo');
-            $final_mo_path = WP_LANG_DIR.'/'.$projects[$set->path].'-'.$set->wp_locale.'.mo';
-            if(file_put_contents($final_mo_path, $mo_file)){
+            $final_mo_path = sprintf($projects[$set->path], $set->wp_locale).'.mo';
+            $final_po_path = sprintf($projects[$set->path], $set->wp_locale).'.po';
+            $mo_file = $this->download($set->path, $set->locale, $set->slug, 'mo', $final_mo_path);
+            if($mo_file){
                 $count_success++;
+                $this->download($set->path, $set->locale, $set->slug, 'po', $final_po_path);
             }
             else{
                 $count_fail++;
@@ -191,7 +192,7 @@ class Custom_GlotPress_Source{
         $plugins = get_plugins();
         foreach ($plugins as $plugin) {
             if(isset($plugin['DomainPath']) && !empty($plugin['DomainPath']) && $plugin['DomainPath']!='/languages' && $plugin['DomainPath']!='/languages/'){
-                $projects[$plugin['DomainPath']] = 'plugins/'.$plugin['TextDomain'];
+                $projects[$plugin['DomainPath']] = WP_LANG_DIR.'/plugins/'.$plugin['TextDomain'].'-%s';
             }
         }
         $themes = get_themes();
@@ -201,7 +202,13 @@ class Custom_GlotPress_Source{
                 continue;
             }
             if(!empty($domain_path) && $domain_path!='/languages' && $domain_path!='/languages/'){
-                $projects[$domain_path] = 'themes/'.$theme->get('TextDomain');
+                $projects[$domain_path] = WP_LANG_DIR.'/themes/'.$theme->get('TextDomain').'-%s';
+            }
+        }
+        $civi_extensions = $this->get_civi_extensions();
+        foreach($civi_extensions['values'] as $extension){
+            if(isset($extension['urls']) && isset($extension['urls']['GlotPress Path'])){
+                $projects[$extension['urls']['GlotPress Path']] = $extension['path'].'/l10n/%s/LC_MESSAGES/'.$extension['key'];
             }
         }
         return $projects;
@@ -236,7 +243,7 @@ class Custom_GlotPress_Source{
         }
     }
 
-    function download($project_path, $locale, $set='default', $format='mo'){
+    function download($project_path, $locale, $set='default', $format='mo', $target=null){
         $base_url = $this->Get('url');
         $file_url = "{$base_url}/api/projects/{$project_path}/{$locale}/{$set}/export-translations?format={$format}";
         $request = wp_remote_get( $file_url );
@@ -244,7 +251,26 @@ class Custom_GlotPress_Source{
         if( is_wp_error( $request ) ) {
             return;
         }
-        return wp_remote_retrieve_body( $request );
+        $body = wp_remote_retrieve_body( $request );
+        if($target){
+            wp_mkdir_p(dirname($target));
+            if(file_put_contents($target, $body)){
+                return $target;
+            }
+            return false;
+        }
+        return $body;
+    }
+
+    function get_civi_extensions(){
+        $extensions = [];
+        if(function_exists('civi_wp') && function_exists('civicrm_api3')){
+            $extensions = civicrm_api3('Extension', 'get', [
+                'sequential' => 1,
+                'options' => ['limit' => 0],
+            ]);
+        }
+        return $extensions;
     }
 }
 
