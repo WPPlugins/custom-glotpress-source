@@ -3,7 +3,7 @@ Contributors: agencenous, bastho
 Tags: glotpress, translation, localisation  
 Requires at least: 5.3  
 Tested up to: 5.9  
-Stable tag: 1.2  
+Stable tag: 1.2.2
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -30,6 +30,15 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.2.2
+
+- Cleanup domains
+
+### 1.2.1
+
+- Add filter hook on projects
+- Add filter hook on file URL
 
 ### 1.2
 

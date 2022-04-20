@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -187,11 +187,15 @@ class Custom_GlotPress_Source{
         exit;
     }
 
+    function is_valid_domain_path($domain_path){
+        return (!empty($domain_path) && str_replace(['languages', '/'], '', $domain_path)!='');
+    }
+
     function check_projects(){
         $projects = array();
         $plugins = get_plugins();
         foreach ($plugins as $plugin) {
-            if(isset($plugin['DomainPath']) && !empty($plugin['DomainPath']) && $plugin['DomainPath']!='/languages' && $plugin['DomainPath']!='/languages/'){
+            if($this->is_valid_domain_path($plugin['DomainPath'])){
                 $projects[$plugin['DomainPath']] = WP_LANG_DIR.'/plugins/'.$plugin['TextDomain'].'-%s';
             }
         }
@@ -201,7 +205,7 @@ class Custom_GlotPress_Source{
             if(!$domain_path){
                 continue;
             }
-            if(!empty($domain_path) && $domain_path!='/languages' && $domain_path!='/languages/'){
+            if(!$this->is_valid_domain_path($domain_path)){
                 $projects[$domain_path] = WP_LANG_DIR.'/themes/'.$theme->get('TextDomain').'-%s';
             }
         }
