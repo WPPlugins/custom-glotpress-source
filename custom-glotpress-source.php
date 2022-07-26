@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.2.2
+ * Version: 1.3
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -15,7 +15,7 @@ global $Custom_GlotPress_Source;
 class Custom_GlotPress_Source{
     var $options;
     var $defaults;
-    var $last_check_date;
+    var $last_check_dates;
     var $available_translations = array();
     var $mu = false;
 
@@ -33,7 +33,7 @@ class Custom_GlotPress_Source{
             'url'=>'',
         );
 
-        $this->last_check_date = $this->get_option('custom-glotpress-last-check');
+        $this->last_check_dates = (array) $this->get_option('custom-glotpress-last-check');
     }
 
     function get_option($option){
@@ -146,15 +146,47 @@ class Custom_GlotPress_Source{
             show_message(sprintf(__('Upgrade failed for %d translations', 'custom-glotpress-source'), $count_fail));
         }
 
-        $this->check_translations();
-        if(!count($this->available_translations)){
+        $available_translations = get_site_transient('custom-glotpress-available-translations');
+        if( !$available_translations || filter_input(INPUT_GET, 'force-check', FILTER_SANITIZE_NUMBER_INT)){
+            $projects = $this->check_projects();
+            foreach($projects as $remote_path=>$local_path){
+                $this->check_translations($remote_path);
+            }
+            $available_translations = $this->available_translations;
+        }
+
+        if(!count($available_translations)){
             return;
         }
+        $date_format = get_option('date_format').' '.get_option('time_format');
         ?>
 
         <form method="post" action="update-core.php?action=do-custom-translation-upgrade" name="custom-upgrade-translations" class="upgrade">
             <p><?php _e('New custom translations are available', 'custom-glotpress-source'); ?></p>
             <?php wp_nonce_field('ctm-gp-src-upgrade', 'ctm-gp-src-upgrade'); ?>
+            <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
+            <table class="widefat updates-table">
+                <thead>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col"><?php _e('Project', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php _e('Languages', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php _e('Current version', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php _e('Last modified', 'custom-glotpress-source'); ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach($available_translations as $set): ?>
+                            <tr>
+                                <td><input type="checkbox" name="custom_glotpress_source_projects[<?php echo $set->path; ?>]" value="1"/></td>
+                                <td><?php echo $set->path; ?></td>
+                                <td><?php echo $set->wp_locale; ?></td>
+                                <td><?php echo (isset($this->last_check_dates[$set->path]) ? date_i18n($date_format, $this->last_check_dates[$set->path]) : '--'); ?></td>
+                                <td><?php echo date_i18n($date_format, strtotime($set->last_modified)); ?></td>
+                            </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
             <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
         </form>
         <?php
@@ -165,24 +197,32 @@ class Custom_GlotPress_Source{
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
         $projects = $this->check_projects();
+        $custom_glotpress_source_projects = $_POST['custom_glotpress_source_projects'];
         foreach($projects as $remote_path=>$local_path){
             $this->check_translations($remote_path);
         }
         $count_success=0;
         $count_fail=0;
-        foreach($this->available_translations as $set){
+        $available_translations = get_site_transient('custom-glotpress-available-translations');
+        foreach($available_translations as $id=>$set){
+            if($custom_glotpress_source_projects && !isset($custom_glotpress_source_projects[$set->path])){
+                continue;
+            }
             $final_mo_path = sprintf($projects[$set->path], $set->wp_locale).'.mo';
             $final_po_path = sprintf($projects[$set->path], $set->wp_locale).'.po';
             $mo_file = $this->download($set->path, $set->locale, $set->slug, 'mo', $final_mo_path);
             if($mo_file){
                 $count_success++;
+                unset($available_translations[$id]);
+                $this->last_check_dates[$set->path] = time();
                 $this->download($set->path, $set->locale, $set->slug, 'po', $final_po_path);
             }
             else{
                 $count_fail++;
             }
         }
-        $this->update_option('custom-glotpress-last-check', time());
+        set_site_transient('custom-glotpress-available-translations', $available_translations);
+        $this->update_option('custom-glotpress-last-check', $this->last_check_dates);
         wp_safe_redirect(add_query_arg(array('upgrade-custom-t9n-success'=>$count_success, 'upgrade-custom-t9n-fail'=>$count_fail), admin_url(($this->mu ? 'network/' : '').'update-core.php')));
         exit;
     }
@@ -232,7 +272,7 @@ class Custom_GlotPress_Source{
 
         if(isset($data->translation_sets) && is_array($data->translation_sets)){
             foreach($data->translation_sets as $translation_set){
-                if(strtotime($translation_set->last_modified) > $this->last_check_date){
+                if(!isset($this->last_check_dates[$project_name]) || strtotime($translation_set->last_modified) > $this->last_check_dates[$project_name]){
                     $translation_set->path = $project_name;
                     $this->available_translations[$translation_set->id] = $translation_set;
                 }
@@ -245,6 +285,7 @@ class Custom_GlotPress_Source{
                 $this->check_translations($sub_project->path);
             }
         }
+        set_site_transient('custom-glotpress-available-translations', $this->available_translations);
     }
 
     function download($project_path, $locale, $set='default', $format='mo', $target=null){
