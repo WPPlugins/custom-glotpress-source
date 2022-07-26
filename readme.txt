@@ -3,7 +3,7 @@ Contributors: agencenous, bastho
 Tags: glotpress, translation, localisation, internationalization, premium, custom  
 Requires at least: 5.3  
 Tested up to: 6.0  
-Stable tag: 1.3
+Stable tag: 1.3.1
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -30,6 +30,10 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.3.1
+
+- Fix Theme interpretation (Bug introduced in 1.2.2)
 
 ### 1.3
 
