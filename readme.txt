@@ -1,9 +1,10 @@
 # Custom GlotPress Source
-Contributors: agencenous, bastho  
+Contributors: agencenous, bastho, enzomangiante, aureliefoucher    
 Tags: glotpress, translation, localisation, internationalization, premium, custom  
+Donate link: https://apps.avecnous.eu/product/custom-glotpress-source/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=wp-repo&mtm_source=donate
 Requires at least: 5.3  
-Tested up to: 6.0  
-Stable tag: 1.3.1
+Tested up to: 6.2  
+Stable tag: 1.4  
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -30,6 +31,16 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.4
+
+- Add "Select all" checkbox in upgrades page
+- Add wp-cli commands:
+  - Show translation list with WP-CLI command `wp language custom list`
+  - Update translation with WP-CLI command `wp language custom update [project-name] [--all]`
+- Fix "Undefined property: stdClass::$sub_projects" warning
+- Fix "Undefined array key "values" warning"
+- Use `wp_get_themes()` instead of deprecated `get_themes()`
 
 ### 1.3.1
 

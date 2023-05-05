@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.3.1
+ * Version: 1.4
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -25,9 +25,41 @@ class Custom_GlotPress_Source{
         add_action(($this->mu ? 'network_' : '').'admin_menu', array(&$this, 'admin_menu'));
         add_action('admin_init', array(&$this, 'admin_init'));
         add_action('admin_post_update', array($this, 'trigger_network_settings') );
-
         add_action('core_upgrade_preamble', array(&$this, 'core_upgrade_preamble'));
         add_action('update-core-custom_do-custom-translation-upgrade', array(&$this, 'update_core'));
+        add_action( 'admin_enqueue_scripts', array($this, 'plugin_admin_scripts') );
+
+        /* Add the wp-cli subcommand "custom list" into the command wp language */
+        if (class_exists('WP_CLI')) {
+            $custom_list_cli = function ($args, $assoc_args) {
+                $available_translations = get_site_transient('custom-glotpress-available-translations');
+                \WP_CLI::line(\WP_CLI::colorize("%3%K Projets List %n"));
+                foreach ($available_translations as $translations) {
+                    \WP_CLI::line($translations->path);
+                }
+            };
+            \WP_CLI::add_command('language custom list', $custom_list_cli, array(
+                'shortdesc' => 'Show the list of all language translations.'));
+        }
+
+        /* Add the wp-cli subcommand "custom update" into the command wp language */
+        if (class_exists('WP_CLI')) {
+            $custom_update_cli = function ($args, $assoc_args) {
+                $allProjets = false;
+                if (isset($assoc_args['all']) && $assoc_args['all'] == true) {
+                    $allProjets = true;
+                }
+                if(!isset($args[0]) && !$allProjets){
+                    \WP_CLI::error('You must specify a project slug or use --all');
+                }
+                $this->update_core([
+                    $args[0] => $args[0],
+                ], $allProjets);
+            };
+            if (defined('WP_CLI') && WP_CLI) {
+                \WP_CLI::add_command('language custom update', $custom_update_cli);
+            }
+        }
 
         $this->defaults = array(
             'url'=>'',
@@ -35,6 +67,10 @@ class Custom_GlotPress_Source{
 
         $this->last_check_dates = (array) $this->get_option('custom-glotpress-last-check');
     }
+    function plugin_admin_scripts(){
+        wp_enqueue_script('custom-glotpress-source-selection-checkbox', plugin_dir_url(__FILE__) . 'js/script.js');
+    }
+
 
     function get_option($option){
         $func = ($this->mu ? 'get_site_option' : 'get_option');
@@ -154,18 +190,25 @@ class Custom_GlotPress_Source{
             }
             $available_translations = $this->available_translations;
         }
-
-        if(!count($available_translations)){
+        $count_translations = count($available_translations);
+        if(!$count_translations){
             return;
         }
         $date_format = get_option('date_format').' '.get_option('time_format');
         ?>
+        <h2><?php printf(__('Custom translations %s', 'custom-glotpress-source'), '<span class="count">('.$count_translations.')</span>'); ?></h2>
 
         <form method="post" action="update-core.php?action=do-custom-translation-upgrade" name="custom-upgrade-translations" class="upgrade">
             <p><?php _e('New custom translations are available', 'custom-glotpress-source'); ?></p>
             <?php wp_nonce_field('ctm-gp-src-upgrade', 'ctm-gp-src-upgrade'); ?>
             <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
-            <table class="widefat updates-table">
+            <table id="update-traductions" class="widefat updates-table">
+                <thead>
+                   <tr>
+                       <td><input id="traductions-select-all" type="checkbox"></td>
+                       <td colspan="4"><label for="traductions-select-all"><?php _e('Select all', 'custom-glotpress-source'); ?></label></td>
+                   </tr>
+                </thead>
                 <thead>
                     <tr>
                         <th scope="col"></th>
@@ -178,26 +221,40 @@ class Custom_GlotPress_Source{
                 <tbody>
                     <?php foreach($available_translations as $set): ?>
                             <tr>
-                                <td><input type="checkbox" name="custom_glotpress_source_projects[<?php echo $set->path; ?>]" value="1"/></td>
-                                <td><?php echo $set->path; ?></td>
+                                <td><input type="checkbox" id="<?php echo $set->path; ?>projets-list" name="custom_glotpress_source_projects[<?php echo $set->path; ?>]" value="1"/></td>
+                                <td><label for="<?php echo $set->path; ?>projets-list"><?php echo $set->path; ?></label></td>
                                 <td><?php echo $set->wp_locale; ?></td>
                                 <td><?php echo (isset($this->last_check_dates[$set->path]) ? date_i18n($date_format, $this->last_check_dates[$set->path]) : '--'); ?></td>
                                 <td><?php echo date_i18n($date_format, strtotime($set->last_modified)); ?></td>
                             </tr>
                     <?php endforeach; ?>
                 </tbody>
+                <tfoot>
+                   <tr>
+                       <td><input id="traductions-select-all-foot" type="checkbox"></td>
+                       <td colspan="4"><label for="traductions-select-all-foot"><?php _e('Select all', 'custom-glotpress-source'); ?></label></td>
+                   </tr>
+                </tfoot>
             </table>
             <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
         </form>
         <?php
     }
 
-    function update_core(){
-        if (!wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade', FILTER_SANITIZE_STRING), 'ctm-gp-src-upgrade')) {
+    function update_core(array $projectsName = [], $allProjets = false){
+        if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade', FILTER_SANITIZE_STRING), 'ctm-gp-src-upgrade')) {
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
         $projects = $this->check_projects();
-        $custom_glotpress_source_projects = $_POST['custom_glotpress_source_projects'];
+        /* Backoffice comportement */
+        if (isset($_POST['custom_glotpress_source_projects']) && empty($projectsName)) {
+            $custom_glotpress_source_projects = $_POST['custom_glotpress_source_projects'];
+        }
+        /*  cli comportement  */
+        if (!isset($_POST['custom_glotpress_source_projects']) && !empty($projectsName)) {
+            $custom_glotpress_source_projects = $projectsName;
+        }
+        \WP_CLI::log('update the translations');
         foreach($projects as $remote_path=>$local_path){
             $this->check_translations($remote_path);
         }
@@ -205,7 +262,8 @@ class Custom_GlotPress_Source{
         $count_fail=0;
         $available_translations = get_site_transient('custom-glotpress-available-translations');
         foreach($available_translations as $id=>$set){
-            if($custom_glotpress_source_projects && !isset($custom_glotpress_source_projects[$set->path])){
+            \WP_CLI::log($set->path);
+            if(!$allProjets && $custom_glotpress_source_projects && !isset($custom_glotpress_source_projects[$set->path])){
                 continue;
             }
             $final_mo_path = sprintf($projects[$set->path], $set->wp_locale).'.mo';
@@ -216,15 +274,23 @@ class Custom_GlotPress_Source{
                 unset($available_translations[$id]);
                 $this->last_check_dates[$set->path] = time();
                 $this->download($set->path, $set->locale, $set->slug, 'po', $final_po_path);
+                if (defined('WP_CLI') && WP_CLI) {
+                    \WP_CLI::log('update success');
+                }
             }
             else{
                 $count_fail++;
+                if (defined('WP_CLI') && WP_CLI) {
+                    \WP_CLI::log('update failed');
+                }
             }
         }
         set_site_transient('custom-glotpress-available-translations', $available_translations);
         $this->update_option('custom-glotpress-last-check', $this->last_check_dates);
-        wp_safe_redirect(add_query_arg(array('upgrade-custom-t9n-success'=>$count_success, 'upgrade-custom-t9n-fail'=>$count_fail), admin_url(($this->mu ? 'network/' : '').'update-core.php')));
-        exit;
+        if (!defined('WP_CLI') || !WP_CLI) {
+            wp_safe_redirect(add_query_arg(array('upgrade-custom-t9n-success' => $count_success, 'upgrade-custom-t9n-fail' => $count_fail), admin_url(($this->mu ? 'network/' : '') . 'update-core.php')));
+            exit;
+        }
     }
 
     function is_valid_domain_path($domain_path){
@@ -239,7 +305,7 @@ class Custom_GlotPress_Source{
                 $projects[$plugin['DomainPath']] = WP_LANG_DIR.'/plugins/'.$plugin['TextDomain'].'-%s';
             }
         }
-        $themes = get_themes();
+        $themes = wp_get_themes();
         foreach ($themes as $theme) {
             $domain_path = $theme->get('DomainPath');
             if(!$domain_path){
@@ -250,7 +316,7 @@ class Custom_GlotPress_Source{
             }
         }
         $civi_extensions = $this->get_civi_extensions();
-        foreach($civi_extensions['values'] as $extension){
+        foreach($civi_extensions as $extension){
             if(isset($extension['urls']) && isset($extension['urls']['GlotPress Path'])){
                 $projects[$extension['urls']['GlotPress Path']] = $extension['path'].'/l10n/%s/LC_MESSAGES/'.$extension['key'];
             }
@@ -279,7 +345,7 @@ class Custom_GlotPress_Source{
             }
         }
 
-        $sub_projects = (empty($project_name) ? $data : $data->sub_projects);
+        $sub_projects = (empty($project_name) ? $data : (isset($data->sub_projects) ? $data->sub_projects : array()));
         if(is_array($sub_projects)){
             foreach($sub_projects as $sub_project){
                 $this->check_translations($sub_project->path);
@@ -311,10 +377,13 @@ class Custom_GlotPress_Source{
     function get_civi_extensions(){
         $extensions = [];
         if(function_exists('civi_wp') && function_exists('civicrm_api3')){
-            $extensions = civicrm_api3('Extension', 'get', [
+            $_extensions = civicrm_api3('Extension', 'get', [
                 'sequential' => 1,
                 'options' => ['limit' => 0],
             ]);
+            if(isset($_extensions['values'])){
+                $extensions = $_extensions['values'];
+            }
         }
         return $extensions;
     }
