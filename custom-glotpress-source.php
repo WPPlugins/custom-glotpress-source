@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.4
+ * Version: 1.4.1
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -241,7 +241,11 @@ class Custom_GlotPress_Source{
         <?php
     }
 
-    function update_core(array $projectsName = [], $allProjets = false){
+    /**
+     * Update translations of projects
+     * Called by update-core-custom_do-custom-translation-upgrade hook
+     */
+    function update_core( $projectsName = [], $allProjets = false){
         if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade', FILTER_SANITIZE_STRING), 'ctm-gp-src-upgrade')) {
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
