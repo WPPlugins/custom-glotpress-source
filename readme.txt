@@ -3,8 +3,9 @@ Contributors: agencenous, bastho, enzomangiante, aureliefoucher
 Tags: glotpress, translation, localisation, internationalization, premium, custom  
 Donate link: https://apps.avecnous.eu/product/custom-glotpress-source/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=wp-repo&mtm_source=donate
 Requires at least: 5.3  
+Requires PHP: 7.4  
 Tested up to: 6.2  
-Stable tag: 1.4.2  
+Stable tag: 1.5  
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -31,6 +32,13 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.5
+
+- Adds support for CiviCRM "Language Update" extension
+- Neww `custom_glotpress_source_civicrm_l10n_path` filter hook
+- Adds option for error reporting
+- Adds requirement for PHP 7.4
 
 ### 1.4.2
 

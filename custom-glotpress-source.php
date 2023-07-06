@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.4.2
+ * Version: 1.5
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -11,6 +11,15 @@
 
 
 global $Custom_GlotPress_Source;
+
+require plugin_dir_path(__FILE__).'vendor/agencenous/wp-reporting/src/wp-reporting.php';
+\WPReporting()->register('custom-glotpress-source', [
+    'label' => __('Custom GlotPress Source', 'custom-glotpress-source'),
+    'description' => __('Help us to improve this plugin. Send logs when a bug occurs.', 'custom-glotpress-source'),
+    'category' => 'plugin',
+    'to' => 'am91cm5hbGlzZXIrMjE4QGF2ZWNub3VzLmV1',
+    'only_in_dir' => __DIR__,
+]);
 
 class Custom_GlotPress_Source{
     var $options;
@@ -145,6 +154,7 @@ class Custom_GlotPress_Source{
     }
 
     function manage_settings() {
+        \WPReporting()->listen('custom-glotpress-source');
         ?>
         <div class="wrap">
             <h2><?php _e('Custom GlotPress Settings', 'custom-glotpress-source'); ?></h2>
@@ -156,6 +166,7 @@ class Custom_GlotPress_Source{
             </form>
         </div>
         <?php
+        \WPeporting()->stop();
     }
 
     function settings_section_callback($arg) {
@@ -163,6 +174,7 @@ class Custom_GlotPress_Source{
     }
 
     function settings_field_default_callback($args) {
+        \WPReporting()->listen('custom-glotpress-source');
         $options = $this->Options();
         $option = 'custom-glotpress-src';
         ?>
@@ -171,10 +183,12 @@ class Custom_GlotPress_Source{
             <div class="description"><?php esc_html_e($args['description']); ?></div>
         <?php endif; ?>
         <?php
+        \WPReporting()->stop();
     }
 
 
     function core_upgrade_preamble(){
+        \WPReporting()->listen('custom-glotpress-source');
         if(false != $count_success = filter_input(INPUT_GET, 'upgrade-custom-t9n-success', FILTER_SANITIZE_NUMBER_INT)){
             show_message(sprintf(__('Upgrade successful for %d translations', 'custom-glotpress-source'), $count_success));
         }
@@ -239,6 +253,7 @@ class Custom_GlotPress_Source{
             <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
         </form>
         <?php
+        \WPReporting()->stop();
     }
 
     /**
@@ -246,6 +261,7 @@ class Custom_GlotPress_Source{
      * Called by update-core-custom_do-custom-translation-upgrade hook
      */
     function update_core( $projectsName = [], $allProjets = false){
+        \WPReporting()->listen('custom-glotpress-source');
         if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade', FILTER_SANITIZE_STRING), 'ctm-gp-src-upgrade')) {
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
@@ -295,6 +311,7 @@ class Custom_GlotPress_Source{
         }
         set_site_transient('custom-glotpress-available-translations', $available_translations);
         $this->update_option('custom-glotpress-last-check', $this->last_check_dates);
+        \WPReporting()->stop();
         if (!defined('WP_CLI') || !WP_CLI) {
             wp_safe_redirect(add_query_arg(array('upgrade-custom-t9n-success' => $count_success, 'upgrade-custom-t9n-fail' => $count_fail), admin_url(($this->mu ? 'network/' : '') . 'update-core.php')));
             exit;
@@ -306,6 +323,7 @@ class Custom_GlotPress_Source{
     }
 
     function check_projects(){
+        \WPReporting()->listen('custom-glotpress-source');
         $projects = array();
         $plugins = get_plugins();
         foreach ($plugins as $plugin) {
@@ -324,15 +342,26 @@ class Custom_GlotPress_Source{
             }
         }
         $civi_extensions = $this->get_civi_extensions();
+        $custom_civicrm_l10n_path = null;
+        // If extension "uplang" is installed, use the custom path
+        if(isset($civi_extensions['uplang']) && method_exists('\Civi', 'paths')){
+            $custom_civicrm_l10n_path = untrailingslashit(\Civi::paths()->getPath('[civicrm.private]'));
+        }
+        if(isset($civi_extensions['uplang']) && strstr($custom_civicrm_l10n_path, '[civicrm.private]') && method_exists('\CRM_Utils_File', 'baseFilePath')){
+            $custom_civicrm_l10n_path = untrailingslashit(\CRM_Utils_File::baseFilePath());
+        }
+        $custom_civicrm_l10n_path = apply_filters('custom_glotpress_source_civicrm_l10n_path', $custom_civicrm_l10n_path);
         foreach($civi_extensions as $extension){
             if(isset($extension['urls']) && isset($extension['urls']['GlotPress Path'])){
-                $projects[$extension['urls']['GlotPress Path']] = $extension['path'].'/l10n/%s/LC_MESSAGES/'.$extension['key'];
+                $projects[$extension['urls']['GlotPress Path']] = ($custom_civicrm_l10n_path ? $custom_civicrm_l10n_path : $extension['path']).'/l10n/%s/LC_MESSAGES/'.$extension['key'];
             }
         }
+        \WPReporting()->stop();
         return apply_filters('custom_glotpress_source_projects' , $projects);
     }
 
     function check_translations($project_name=''){
+        \WPReporting()->listen('custom-glotpress-source');
         $base_url = $this->Get('url');
         $project_url = "{$base_url}api/projects/{$project_name}";
 
@@ -360,18 +389,22 @@ class Custom_GlotPress_Source{
             }
         }
         set_site_transient('custom-glotpress-available-translations', $this->available_translations);
+        \WPReporting()->stop();
     }
 
     function download($project_path, $locale, $set='default', $format='mo', $target=null){
+        \WPReporting()->listen('custom-glotpress-source');
         $base_url = $this->Get('url');
         $file_url = "{$base_url}/api/projects/{$project_path}/{$locale}/{$set}/export-translations?format={$format}";
         $file_url = apply_filters('custom_glotpress_source_fileurl' , $file_url, $project_path, $locale, $set, $format);
         $request = wp_remote_get( $file_url );
-
+        
         if( is_wp_error( $request ) ) {
+            \WPReporting()->stop();
             return;
         }
         $body = wp_remote_retrieve_body( $request );
+        \WPReporting()->stop();
         if($target){
             wp_mkdir_p(dirname($target));
             if(file_put_contents($target, $body)){
@@ -383,7 +416,18 @@ class Custom_GlotPress_Source{
     }
 
     function get_civi_extensions(){
+        \WPReporting()->listen('custom-glotpress-source');
         $extensions = [];
+        // if(function_exists('civi_wp') && function_exists('civicrm_api4')){
+        //     $_extensions = civicrm_api4('Extension', 'get', [
+        //         'limit' => 0,
+        //         'checkPermissions' => false,
+        //     ]);
+        //     if($_extensions->count()){
+        //         $extensions = $_extensions->getArrayCopy();
+        //     }
+        //     return $extensions;
+        // }
         if(function_exists('civi_wp') && function_exists('civicrm_api3')){
             $_extensions = civicrm_api3('Extension', 'get', [
                 'sequential' => 1,
@@ -393,6 +437,9 @@ class Custom_GlotPress_Source{
                 $extensions = $_extensions['values'];
             }
         }
+        // Set extension's key as array key
+        $extensions = array_combine(array_column($extensions, 'key'), $extensions);
+        \WPReporting()->stop();
         return $extensions;
     }
 }
