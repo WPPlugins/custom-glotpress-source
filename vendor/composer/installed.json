@@ -2,20 +2,20 @@
     "packages": [
         {
             "name": "agencenous/wp-reporting",
-            "version": "1.4.0",
-            "version_normalized": "1.4.0.0",
+            "version": "1.5.1",
+            "version_normalized": "1.5.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/agencenous/wp-reporting.git",
-                "reference": "caca88d8c5b77d1d6de3e64ad3d39cc964820af1"
+                "reference": "8cad44abb45dc7a9a0606f7d6b641a35529ebafe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/caca88d8c5b77d1d6de3e64ad3d39cc964820af1",
-                "reference": "caca88d8c5b77d1d6de3e64ad3d39cc964820af1",
+                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/8cad44abb45dc7a9a0606f7d6b641a35529ebafe",
+                "reference": "8cad44abb45dc7a9a0606f7d6b641a35529ebafe",
                 "shasum": ""
             },
-            "time": "2023-06-21T14:33:38+00:00",
+            "time": "2023-11-09T10:58:05+00:00",
             "type": "wordpress-package",
             "installation-source": "dist",
             "notification-url": "https://packagist.org/downloads/",
@@ -31,7 +31,7 @@
             "description": "Utility for sending log reports in Wordpress themes & plugins",
             "support": {
                 "issues": "https://github.com/agencenous/wp-reporting/issues",
-                "source": "https://github.com/agencenous/wp-reporting/tree/1.4.0"
+                "source": "https://github.com/agencenous/wp-reporting/tree/1.5.1"
             },
             "install-path": "../agencenous/wp-reporting"
         }

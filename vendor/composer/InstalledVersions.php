@@ -24,33 +24,33 @@ class InstalledVersions
 private static $installed = array (
   'root' => 
   array (
-    'pretty_version' => '1.5.0',
-    'version' => '1.5.0.0',
+    'pretty_version' => '1.5.1',
+    'version' => '1.5.1.0',
     'aliases' => 
     array (
     ),
-    'reference' => '0e313c234022148f94cb2178fef64896050bb9bd',
+    'reference' => '1869bf14b62254a3cc745d9613ec65c3bf8596aa',
     'name' => '__root__',
   ),
   'versions' => 
   array (
     '__root__' => 
     array (
-      'pretty_version' => '1.5.0',
-      'version' => '1.5.0.0',
+      'pretty_version' => '1.5.1',
+      'version' => '1.5.1.0',
       'aliases' => 
       array (
       ),
-      'reference' => '0e313c234022148f94cb2178fef64896050bb9bd',
+      'reference' => '1869bf14b62254a3cc745d9613ec65c3bf8596aa',
     ),
     'agencenous/wp-reporting' => 
     array (
-      'pretty_version' => '1.4.0',
-      'version' => '1.4.0.0',
+      'pretty_version' => '1.5.1',
+      'version' => '1.5.1.0',
       'aliases' => 
       array (
       ),
-      'reference' => 'caca88d8c5b77d1d6de3e64ad3d39cc964820af1',
+      'reference' => '8cad44abb45dc7a9a0606f7d6b641a35529ebafe',
     ),
   ),
 );
