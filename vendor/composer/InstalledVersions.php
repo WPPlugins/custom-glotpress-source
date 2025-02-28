@@ -24,24 +24,24 @@ class InstalledVersions
 private static $installed = array (
   'root' => 
   array (
-    'pretty_version' => '1.5.2',
-    'version' => '1.5.2.0',
+    'pretty_version' => 'dev-master',
+    'version' => 'dev-master',
     'aliases' => 
     array (
     ),
-    'reference' => 'fc86a29915fe79fe1d710450f1c2d0fda3d1622d',
+    'reference' => '6defcccf8796459b47d45853e98f60f6948708c1',
     'name' => '__root__',
   ),
   'versions' => 
   array (
     '__root__' => 
     array (
-      'pretty_version' => '1.5.2',
-      'version' => '1.5.2.0',
+      'pretty_version' => 'dev-master',
+      'version' => 'dev-master',
       'aliases' => 
       array (
       ),
-      'reference' => 'fc86a29915fe79fe1d710450f1c2d0fda3d1622d',
+      'reference' => '6defcccf8796459b47d45853e98f60f6948708c1',
     ),
     'agencenous/wp-reporting' => 
     array (

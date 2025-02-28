@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.5.2
+ * Version: 1.5.3
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -11,7 +11,7 @@
 
 global $Custom_GlotPress_Source;
 
-add_action ('plugins_loaded', function(){
+add_action ('init', function(){
     global $Custom_GlotPress_Source;
     require plugin_dir_path(__FILE__).'vendor/agencenous/wp-reporting/src/wp-reporting.php';
     \WPReporting()->register('custom-glotpress-source', [
@@ -136,7 +136,7 @@ class Custom_GlotPress_Source{
         if(!isset($_POST['custom-glotpress-src'])){
             return;
         }
-        if (!wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-settings', FILTER_SANITIZE_STRING), 'ctm-gp-src-settings')) {
+        if (!wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-settings'), 'ctm-gp-src-settings')) {
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
         $settings = array(
@@ -169,7 +169,7 @@ class Custom_GlotPress_Source{
             </form>
         </div>
         <?php
-        \WPeporting()->stop();
+        \WPReporting()->stop();
     }
 
     function settings_section_callback($arg) {
@@ -265,7 +265,7 @@ class Custom_GlotPress_Source{
      */
     function update_core( $projectsName = [], $allProjets = false){
         \WPReporting()->listen('custom-glotpress-source');
-        if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade', FILTER_SANITIZE_STRING), 'ctm-gp-src-upgrade')) {
+        if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade'), 'ctm-gp-src-upgrade')) {
             wp_die(__('Cheating uh?', 'custom-glotpress-source'));
         }
         $projects = $this->check_projects();
