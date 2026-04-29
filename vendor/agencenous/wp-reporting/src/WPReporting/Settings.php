@@ -1,8 +1,9 @@
 <?php
 /**
  * WP Reporting
+ * 
  * @package WPReporting
- * @version 1.5.0
+ * @version 1.8.1
  */
 
 namespace WPReporting;
@@ -53,8 +54,8 @@ if(!class_exists('WPReporting\Settings')) {
             return $this->options;
         }
 
-        public function Get($setting){
-            return (isset($this->Options()[$setting]) ? $this->Options()[$setting] : false);
+        public function Get($setting, $default=false){
+            return (isset($this->Options()[$setting]) ? $this->Options()[$setting] : $default);
         }
 
         public function admin_menu() {
@@ -103,7 +104,7 @@ if(!class_exists('WPReporting\Settings')) {
             if(count($this->not_set_projects)){
                 echo '<div class="notice notice-warning is-dismissible">
                     <p>'.__( 'Missing settings, please tell us if you agree to send reports.').'</p>
-                    <p><a href="'.$this->setting_url.'">'.__('Settings').'</a></p>
+                    <p><a href="'.esc_url($this->setting_url).'">'.__('Settings').'</a></p>
                 </div>';
             }
         }
@@ -119,10 +120,12 @@ if(!class_exists('WPReporting\Settings')) {
             if (!wp_verify_nonce(\filter_input(INPUT_POST, 'wp-reporting-settings'), 'wp-reporting-settings')) {
                 wp_die(__('Sorry, you are not allowed to do that.'));
             }
-            $settings = [];
+            $input_args = [];
             foreach(WPReporting()->get_projects() as $project_name => $project){
-                $settings[$project_name] = (isset($_POST[$this->option_name][$project_name]) && $_POST[$this->option_name][$project_name] == 1 ? true : false);
+                $input_args[$project_name] = FILTER_SANITIZE_INT;
+                $input_args[$project_name.'_context'] = FILTER_SANITIZE_INT;
             }
+            $settings = filter_input_array(INPUT_POST, $input_args);
             $update = $this->update_option(  $this->option_name, $settings);
             wp_redirect(
                 add_query_arg(
@@ -137,11 +140,21 @@ if(!class_exists('WPReporting\Settings')) {
 
         public function manage_settings() {
             ?>
+            <style>
+                .wp-reporting-project{
+                    padding: 1rem;
+                }
+                .wp-reporting-unset{
+                    background-color: #f2dede;
+                    border-color: #ebccd1;
+                    color: #a94442;
+                }
+            </style>
             <div class="wrap">
-                <h2>
+                <h1>
                     <?php _e('Error Report'); ?>
-                    <small><?php echo WPReporting()->get_version(); ?></small>
-                </h2>
+                </h1>
+                <small><?php _e('Version:'); ?><?php echo WPReporting()->get_version(); ?></small>
                 <form action="<?php echo admin_url($this->mu ? 'admin-post.php' : 'options.php'); ?>" method="post">
                     <input type="hidden" name="<?php esc_attr_e($this->option_name); ?>[_setting]" value="1" />
                     <?php wp_nonce_field('wp-reporting-settings', 'wp-reporting-settings'); ?>
@@ -158,16 +171,34 @@ if(!class_exists('WPReporting\Settings')) {
         }
 
         public function settings_field_enable_callback($args) {
+            $is_set = $this->Get($args['name']);
             ?>
-            <div>
-            <input type="radio" name="<?php esc_attr_e($this->option_name); ?>[<?php esc_attr_e($args['name']); ?>]" id="<?php esc_attr_e($args['name']); ?>-0" value="0" <?php checked( $this->Get($args['name']), 0); ?>/>
-            <label for="<?php esc_attr_e($args['name']); ?>-0">
-                <?php _e('No'); ?>
-            </label>
-            <input type="radio" name="<?php esc_attr_e($this->option_name); ?>[<?php esc_attr_e($args['name']); ?>]" id="<?php esc_attr_e($args['name']); ?>-1" value="1" <?php checked( $this->Get($args['name']), 1); ?>/>
-            <label for="<?php esc_attr_e($args['name']); ?>-1">
-                <?php _e('Yes'); ?>
-            </label>
+        <div class="wp-reporting-project wp-reporting-<?php echo esc_attr($is_set ? 'set' : 'unset'); ?>">
+            
+            <div class="wp-reporting-project-levels">
+            <?php foreach(\WPReporting()->get_levels() as $level => $label): ?>
+                <div class="wp-reporting-level">
+            <?php $level = (int) $level; ?>
+                    <input type="radio" name="<?php esc_attr_e($this->option_name); ?>[<?php esc_attr_e($args['name']); ?>]" id="<?php esc_attr_e($args['name']); ?>-<?php esc_attr_e($level); ?>" value="<?php esc_attr_e($level); ?>" <?php checked( $args['enabled'], $level); ?>/>
+                    <label for="<?php esc_attr_e($args['name']); ?>-<?php esc_attr_e($level); ?>">
+                        <?php _e($label); ?>
+                    </label>
+                </div>
+            <?php endforeach; ?>
+            </div>
+
+            <blockquote class="wp-reporting-project-context-levels">
+                <h5><?php _e('Context'); ?></h5>
+            <?php foreach(\WPReporting()->get_context_levels() as $level => $label): ?>
+                <div class="wp-reporting-context-level">
+            <?php $level = (int) $level; ?>
+                    <input type="radio" name="<?php esc_attr_e($this->option_name); ?>[<?php esc_attr_e($args['name']); ?>_context]" id="<?php esc_attr_e($args['name']); ?>-context-<?php esc_attr_e($level); ?>" value="<?php esc_attr_e($level); ?>" <?php checked( $args['context_level'], $level); ?>/>
+                    <label for="<?php esc_attr_e($args['name']); ?>-context-<?php esc_attr_e($level); ?>">
+                        <?php _e($label); ?>
+                    </label>
+                </div>
+            <?php endforeach; ?>
+            </blockquote>
             <p>
                 <?php if (isset($args['description']) && $args['description']): ?>
                     <span class="wp-reporting-desc">
@@ -179,7 +210,7 @@ if(!class_exists('WPReporting\Settings')) {
                   <?php esc_html_e($args['to']); ?>
                 </div>
             </p>
-            </div>
+        </div>
             <?php
         }
     }

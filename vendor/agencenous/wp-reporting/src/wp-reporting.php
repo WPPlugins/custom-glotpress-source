@@ -1,5 +1,11 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+/**
+ * WP Reporting
+ *
+ * @package WPReporting
+ * @version 1.8.1
+ */
+
 
 if (function_exists('add_action') && !function_exists('WPReporting')) {
 
@@ -7,8 +13,8 @@ if (function_exists('add_action') && !function_exists('WPReporting')) {
     function WPReporting(){
         global $WPReporting;
         if(!$WPReporting){
-            require_once __DIR__.'/reporting.php';
-            $WPReporting = new \WPReporting\WP_Reporting();
+            require_once __DIR__.'/WPReporting/Reporting.php';
+            $WPReporting = new \WPReporting\Reporting();
         }
         return $WPReporting;
     }

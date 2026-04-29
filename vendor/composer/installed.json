@@ -2,22 +2,36 @@
     "packages": [
         {
             "name": "agencenous/wp-reporting",
-            "version": "1.5.1",
-            "version_normalized": "1.5.1.0",
+            "version": "1.8.1",
+            "version_normalized": "1.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/agencenous/wp-reporting.git",
-                "reference": "8cad44abb45dc7a9a0606f7d6b641a35529ebafe"
+                "reference": "834bc4bf59c8934f0508c3464a69025b6e087722"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/8cad44abb45dc7a9a0606f7d6b641a35529ebafe",
-                "reference": "8cad44abb45dc7a9a0606f7d6b641a35529ebafe",
+                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/834bc4bf59c8934f0508c3464a69025b6e087722",
+                "reference": "834bc4bf59c8934f0508c3464a69025b6e087722",
                 "shasum": ""
             },
-            "time": "2023-11-09T10:58:05+00:00",
+            "require-dev": {
+                "agencenous/bump-version": "dev-main",
+                "squizlabs/php_codesniffer": "^3.8",
+                "suin/phpcs-psr4-sniff": "^3.0",
+                "wp-coding-standards/wpcs": "^3.0"
+            },
+            "time": "2024-05-21T12:32:49+00:00",
+            "bin": [
+                "wp-reporting-encode-email"
+            ],
             "type": "wordpress-package",
             "installation-source": "dist",
+            "autoload": {
+                "files": [
+                    "src/wp-reporting.php"
+                ]
+            },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-3.0-or-later"
@@ -31,7 +45,7 @@
             "description": "Utility for sending log reports in Wordpress themes & plugins",
             "support": {
                 "issues": "https://github.com/agencenous/wp-reporting/issues",
-                "source": "https://github.com/agencenous/wp-reporting/tree/1.5.1"
+                "source": "https://github.com/agencenous/wp-reporting/tree/1.8.1"
             },
             "install-path": "../agencenous/wp-reporting"
         }

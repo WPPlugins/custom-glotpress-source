@@ -4,8 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit04310f466555cc871d18ae5b073a856e
+class ComposerStaticInit15c492c763a683141468be80eb869256
 {
+    public static $files = array (
+        'e13863dfd52b5a72929a2ae54ddecfec' => __DIR__ . '/..' . '/agencenous/wp-reporting/src/wp-reporting.php',
+    );
+
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
     );
@@ -13,7 +17,7 @@ class ComposerStaticInit04310f466555cc871d18ae5b073a856e
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit04310f466555cc871d18ae5b073a856e::$classMap;
+            $loader->classMap = ComposerStaticInit15c492c763a683141468be80eb869256::$classMap;
 
         }, null, ClassLoader::class);
     }

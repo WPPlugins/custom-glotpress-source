@@ -3,7 +3,7 @@
     "description": "Utility for sending log reports in Wordpress themes & plugins",
     "type": "wordpress-package",
     "license": "GPL-3.0-or-later",
-    "version": "1.5.1",
+    "version": "1.8.1",
     "minimum-stability": "dev",
     "authors": [
         {
@@ -11,5 +11,23 @@
             "email": "bastien@avecnous.eu"
         }
     ],
-    "require": {}
+    "autoload": {
+        "files": [
+            "src/wp-reporting.php"
+        ]
+    },
+    "bin": [
+        "wp-reporting-encode-email"
+    ],
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.8",
+        "suin/phpcs-psr4-sniff": "^3.0",
+        "wp-coding-standards/wpcs": "^3.0",
+        "agencenous/bump-version": "dev-main"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
 }

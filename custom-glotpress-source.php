@@ -3,23 +3,26 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.5.1
+ * Version: 1.5.2
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
  */
 
-
 global $Custom_GlotPress_Source;
 
-require plugin_dir_path(__FILE__).'vendor/agencenous/wp-reporting/src/wp-reporting.php';
-\WPReporting()->register('custom-glotpress-source', [
-    'label' => __('Custom GlotPress Source', 'custom-glotpress-source'),
-    'description' => __('Help us to improve this plugin. Send logs when a bug occurs.', 'custom-glotpress-source'),
-    'category' => 'plugin',
-    'to' => 'am91cm5hbGlzZXIrMjE4QGF2ZWNub3VzLmV1',
-    'only_in_dir' => __DIR__,
-]);
+add_action ('plugins_loaded', function(){
+    global $Custom_GlotPress_Source;
+    require plugin_dir_path(__FILE__).'vendor/agencenous/wp-reporting/src/wp-reporting.php';
+    \WPReporting()->register('custom-glotpress-source', [
+        'label' => __('Custom GlotPress Source', 'custom-glotpress-source'),
+        'description' => __('Help us to improve this plugin. Send logs when a bug occurs.', 'custom-glotpress-source'),
+        'category' => 'plugin',
+        'to' => 'am91cm5hbGlzZXIrMjE4QGF2ZWNub3VzLmV1',
+        'only_in_dir' => __DIR__,
+    ]);
+    $Custom_GlotPress_Source = new Custom_GlotPress_Source;
+});
 
 class Custom_GlotPress_Source{
     var $options;
@@ -444,4 +447,3 @@ class Custom_GlotPress_Source{
     }
 }
 
-$Custom_GlotPress_Source = new Custom_GlotPress_Source;
