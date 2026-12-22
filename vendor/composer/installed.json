@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "agencenous/wp-reporting",
-            "version": "1.8.1",
-            "version_normalized": "1.8.1.0",
+            "version": "1.8.2",
+            "version_normalized": "1.8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/agencenous/wp-reporting.git",
-                "reference": "834bc4bf59c8934f0508c3464a69025b6e087722"
+                "reference": "ae4aaecfda6f6bf8d3c8a98df3022a834d2a04c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/834bc4bf59c8934f0508c3464a69025b6e087722",
-                "reference": "834bc4bf59c8934f0508c3464a69025b6e087722",
+                "url": "https://api.github.com/repos/agencenous/wp-reporting/zipball/ae4aaecfda6f6bf8d3c8a98df3022a834d2a04c5",
+                "reference": "ae4aaecfda6f6bf8d3c8a98df3022a834d2a04c5",
                 "shasum": ""
             },
             "require-dev": {
@@ -21,7 +21,7 @@
                 "suin/phpcs-psr4-sniff": "^3.0",
                 "wp-coding-standards/wpcs": "^3.0"
             },
-            "time": "2024-05-21T12:32:49+00:00",
+            "time": "2026-11-30T16:54:10+00:00",
             "bin": [
                 "wp-reporting-encode-email"
             ],
@@ -45,7 +45,7 @@
             "description": "Utility for sending log reports in Wordpress themes & plugins",
             "support": {
                 "issues": "https://github.com/agencenous/wp-reporting/issues",
-                "source": "https://github.com/agencenous/wp-reporting/tree/1.8.1"
+                "source": "https://github.com/agencenous/wp-reporting/tree/1.8.2"
             },
             "install-path": "../agencenous/wp-reporting"
         }

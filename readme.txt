@@ -4,8 +4,8 @@ Tags: glotpress, translation, localisation, internationalization, premium, custo
 Donate link: https://apps.avecnous.eu/product/custom-glotpress-source/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=wp-repo&mtm_source=donate
 Requires at least: 5.3  
 Requires PHP: 7.4  
-Tested up to: 7.0  
-Stable tag: 1.5.4  
+Tested up to: 7.1  
+Stable tag: 1.5.5  
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -32,6 +32,10 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.5.5
+
+- Tested up to WP 7.1
 
 ### 1.5.4
 
