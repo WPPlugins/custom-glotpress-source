@@ -50,6 +50,6 @@
             "install-path": "../agencenous/wp-reporting"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }

@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.5.5
+ * Version: 1.5.6
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -125,7 +125,7 @@ class Custom_GlotPress_Source{
                 array(
                     'name' => 'url',
                     'description' => __('example: https://mysite.com/glotpress/', 'custom-glotpress-source')
-                    )
+                )
         );
     }
 
@@ -137,7 +137,7 @@ class Custom_GlotPress_Source{
             return;
         }
         if (!wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-settings'), 'ctm-gp-src-settings')) {
-            wp_die(__('Cheating uh?', 'custom-glotpress-source'));
+            wp_die(esc_html(__('Cheating uh?', 'custom-glotpress-source')));
         }
         $settings = array(
             'url'=>esc_url_raw($_POST['custom-glotpress-src']['url']),
@@ -160,8 +160,8 @@ class Custom_GlotPress_Source{
         \WPReporting()->listen('custom-glotpress-source');
         ?>
         <div class="wrap">
-            <h2><?php _e('Custom GlotPress Settings', 'custom-glotpress-source'); ?></h2>
-            <form action="<?php echo admin_url($this->mu ? 'admin-post.php' : 'options.php'); ?>" method="post">
+            <h2><?php esc_html_e('Custom GlotPress Settings', 'custom-glotpress-source'); ?></h2>
+            <form action="<?php echo esc_url(admin_url($this->mu ? 'admin-post.php' : 'options.php')); ?>" method="post">
                 <?php wp_nonce_field('ctm-gp-src-settings', 'ctm-gp-src-settings'); ?>
                 <?php settings_fields('ctm-gp-src-settings'); ?>
                 <?php do_settings_sections('ctm-gp-src-settings'); ?>
@@ -181,9 +181,9 @@ class Custom_GlotPress_Source{
         $options = $this->Options();
         $option = 'custom-glotpress-src';
         ?>
-        <input name="<?php echo $option; ?>[<?php esc_attr_e($args['name']); ?>]" id="<?php esc_attr_e($args['name']); ?>" value="<?php esc_attr_e( isset($options[$args['name']]) ? $options[$args['name']] : ''); ?>" class="regular-text"/>
+        <input name="<?php echo esc_attr($option); ?>[<?php echo esc_attr($args['name']); ?>]" id="<?php echo esc_attr($args['name']); ?>" value="<?php echo esc_attr( isset($options[$args['name']]) ? $options[$args['name']] : ''); ?>" class="regular-text"/>
         <?php if (isset($args['description']) && $args['description']): ?>
-            <div class="description"><?php esc_html_e($args['description']); ?></div>
+            <div class="description"><?php echo esc_html($args['description']); ?></div>
         <?php endif; ?>
         <?php
         \WPReporting()->stop();
@@ -193,10 +193,12 @@ class Custom_GlotPress_Source{
     function core_upgrade_preamble(){
         \WPReporting()->listen('custom-glotpress-source');
         if(false != $count_success = filter_input(INPUT_GET, 'upgrade-custom-t9n-success', FILTER_SANITIZE_NUMBER_INT)){
-            show_message(sprintf(__('Upgrade successful for %d translations', 'custom-glotpress-source'), $count_success));
+            // Translators: %d will be replaced with the number of successful translations.
+            show_message(esc_html(sprintf(__('Upgrade successful for %d translations', 'custom-glotpress-source'), $count_success)));
         }
         if(false != $count_fail = filter_input(INPUT_GET, 'upgrade-custom-t9n-fail', FILTER_SANITIZE_NUMBER_INT)){
-            show_message(sprintf(__('Upgrade failed for %d translations', 'custom-glotpress-source'), $count_fail));
+            // Translators: %d will be replaced with the number of failed translations.
+            show_message(esc_html(sprintf(__('Upgrade failed for %d translations', 'custom-glotpress-source'), $count_fail)));
         }
 
         $available_translations = get_site_transient('custom-glotpress-available-translations');
@@ -212,48 +214,48 @@ class Custom_GlotPress_Source{
             return;
         }
         $date_format = get_option('date_format').' '.get_option('time_format');
-        ?>
-        <h2><?php printf(__('Custom translations %s', 'custom-glotpress-source'), '<span class="count">('.$count_translations.')</span>'); ?></h2>
+        // Translators: %s is the count of custom translations available. ?>
+        <h2><?php echo esc_html(sprintf(__('Custom translations %s', 'custom-glotpress-source'), '<span class="count">('.$count_translations.')</span>')); ?></h2>
 
         <form method="post" action="update-core.php?action=do-custom-translation-upgrade" name="custom-upgrade-translations" class="upgrade">
-            <p><?php _e('New custom translations are available', 'custom-glotpress-source'); ?></p>
+            <p><?php esc_html_e('New custom translations are available', 'custom-glotpress-source'); ?></p>
             <?php wp_nonce_field('ctm-gp-src-upgrade', 'ctm-gp-src-upgrade'); ?>
-            <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
+            <p><input class="button" type="submit" value="<?php esc_attr_e('Upgrade translations', 'custom-glotpress-source'); ?>" name="upgrade"></p>
             <table id="update-traductions" class="widefat updates-table">
                 <thead>
                    <tr>
                        <td><input id="traductions-select-all" type="checkbox"></td>
-                       <td colspan="4"><label for="traductions-select-all"><?php _e('Select all', 'custom-glotpress-source'); ?></label></td>
+                       <td colspan="4"><label for="traductions-select-all"><?php esc_html_e('Select all', 'custom-glotpress-source'); ?></label></td>
                    </tr>
                 </thead>
                 <thead>
                     <tr>
                         <th scope="col"></th>
-                        <th scope="col"><?php _e('Project', 'custom-glotpress-source'); ?></th>
-                        <th scope="col"><?php _e('Languages', 'custom-glotpress-source'); ?></th>
-                        <th scope="col"><?php _e('Current version', 'custom-glotpress-source'); ?></th>
-                        <th scope="col"><?php _e('Last modified', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php esc_html_e('Project', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php esc_html_e('Languages', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php esc_html_e('Current version', 'custom-glotpress-source'); ?></th>
+                        <th scope="col"><?php esc_html_e('Last modified', 'custom-glotpress-source'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach($available_translations as $set): ?>
                             <tr>
-                                <td><input type="checkbox" id="<?php echo $set->path; ?>projets-list" name="custom_glotpress_source_projects[<?php echo $set->path; ?>]" value="1"/></td>
-                                <td><label for="<?php echo $set->path; ?>projets-list"><?php echo $set->path; ?></label></td>
-                                <td><?php echo $set->wp_locale; ?></td>
-                                <td><?php echo (isset($this->last_check_dates[$set->path]) ? date_i18n($date_format, $this->last_check_dates[$set->path]) : '--'); ?></td>
-                                <td><?php echo date_i18n($date_format, strtotime($set->last_modified)); ?></td>
+                                <td><input type="checkbox" id="<?php echo esc_attr($set->path); ?>projets-list" name="custom_glotpress_source_projects[<?php echo esc_attr($set->path); ?>]" value="1"/></td>
+                                <td><label for="<?php echo esc_attr($set->path); ?>projets-list"><?php echo esc_html($set->path); ?></label></td>
+                                <td><?php echo esc_html($set->wp_locale); ?></td>
+                                <td><?php echo esc_html(isset($this->last_check_dates[$set->path]) ? date_i18n($date_format, $this->last_check_dates[$set->path]) : '--'); ?></td>
+                                <td><?php echo esc_html(date_i18n($date_format, strtotime($set->last_modified))); ?></td>
                             </tr>
                     <?php endforeach; ?>
                 </tbody>
                 <tfoot>
                    <tr>
                        <td><input id="traductions-select-all-foot" type="checkbox"></td>
-                       <td colspan="4"><label for="traductions-select-all-foot"><?php _e('Select all', 'custom-glotpress-source'); ?></label></td>
+                       <td colspan="4"><label for="traductions-select-all-foot"><?php esc_html_e('Select all', 'custom-glotpress-source'); ?></label></td>
                    </tr>
                 </tfoot>
             </table>
-            <p><input class="button" type="submit" value="<?php esc_attr_e(__('Upgrade translations', 'custom-glotpress-source')); ?>" name="upgrade"></p>
+            <p><input class="button" type="submit" value="<?php esc_attr_e('Upgrade translations', 'custom-glotpress-source'); ?>" name="upgrade"></p>
         </form>
         <?php
         \WPReporting()->stop();
@@ -266,7 +268,7 @@ class Custom_GlotPress_Source{
     function update_core( $projectsName = [], $allProjets = false){
         \WPReporting()->listen('custom-glotpress-source');
         if (php_sapi_name() !== 'cli' && !wp_verify_nonce(\filter_input(INPUT_POST, 'ctm-gp-src-upgrade'), 'ctm-gp-src-upgrade')) {
-            wp_die(__('Cheating uh?', 'custom-glotpress-source'));
+            wp_die(esc_html(__('Cheating uh?', 'custom-glotpress-source')));
         }
         $projects = $this->check_projects();
         /* Backoffice comportement */
@@ -410,7 +412,7 @@ class Custom_GlotPress_Source{
         \WPReporting()->stop();
         if($target){
             wp_mkdir_p(dirname($target));
-            if(file_put_contents($target, $body)){
+            if(file_put_contents($target, $body)){ // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
                 return $target;
             }
             return false;
