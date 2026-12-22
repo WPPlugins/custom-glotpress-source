@@ -5,7 +5,7 @@ Donate link: https://apps.avecnous.eu/product/custom-glotpress-source/?mtm_campa
 Requires at least: 5.3  
 Requires PHP: 7.4  
 Tested up to: 7.2  
-Stable tag: 1.5.6  
+Stable tag: 1.5.7  
 License: GPLv2  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -32,6 +32,11 @@ Downloads can be done manually from the upgrade page.
 ### Does the plugin support multisite install?
 Yes, but it has to be network actived.
 ## Changelog
+
+### 1.5.7
+
+- Noticize messages after update
+- Fix escaped HTML
 
 ### 1.5.6
 

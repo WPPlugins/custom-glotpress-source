@@ -3,7 +3,7 @@
  * Plugin Name: Custom GlotPress Source
  * Plugin URI: https://wordpress.org/plugins/custom-glotpress-source/
  * Description: Allows to manage translations from a custom GlotPress install.
- * Version: 1.5.6
+ * Version: 1.5.7
  * Author: N.O.U.S. Open Useful and Simple
  * Author URI: https://apps.avecnous.eu/?mtm_campaign=wp-plugin&mtm_kwd=custom-glotpress-source&mtm_medium=dashboard
  * Text Domain: custom-glotpress-source
@@ -194,11 +194,11 @@ class Custom_GlotPress_Source{
         \WPReporting()->listen('custom-glotpress-source');
         if(false != $count_success = filter_input(INPUT_GET, 'upgrade-custom-t9n-success', FILTER_SANITIZE_NUMBER_INT)){
             // Translators: %d will be replaced with the number of successful translations.
-            show_message(esc_html(sprintf(__('Upgrade successful for %d translations', 'custom-glotpress-source'), $count_success)));
+            echo '<div class="notice notice-success"><p>'. esc_html(sprintf(__('Upgrade successful for %d translations', 'custom-glotpress-source'), $count_success)) . '</p></div>';
         }
         if(false != $count_fail = filter_input(INPUT_GET, 'upgrade-custom-t9n-fail', FILTER_SANITIZE_NUMBER_INT)){
             // Translators: %d will be replaced with the number of failed translations.
-            show_message(esc_html(sprintf(__('Upgrade failed for %d translations', 'custom-glotpress-source'), $count_fail)));
+            echo '<div class="notice notice-error"><p>'. esc_html(sprintf(__('Upgrade failed for %d translations', 'custom-glotpress-source'), $count_fail)) . '</p></div>';
         }
 
         $available_translations = get_site_transient('custom-glotpress-available-translations');
@@ -215,7 +215,7 @@ class Custom_GlotPress_Source{
         }
         $date_format = get_option('date_format').' '.get_option('time_format');
         // Translators: %s is the count of custom translations available. ?>
-        <h2><?php echo esc_html(sprintf(__('Custom translations %s', 'custom-glotpress-source'), '<span class="count">('.$count_translations.')</span>')); ?></h2>
+        <h2><?php echo wp_kses_post(sprintf(__('Custom translations %s', 'custom-glotpress-source'), '<span class="count">('.$count_translations.')</span>')); ?></h2>
 
         <form method="post" action="update-core.php?action=do-custom-translation-upgrade" name="custom-upgrade-translations" class="upgrade">
             <p><?php esc_html_e('New custom translations are available', 'custom-glotpress-source'); ?></p>
